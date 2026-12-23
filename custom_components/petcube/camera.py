@@ -8,7 +8,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN, CONF_DEVICE_NAME
+from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 SCAN_INTERVAL = timedelta(seconds=30)
@@ -25,8 +25,8 @@ class PetcubeCamera(Camera):
         self._api = api
         self._coordinator = coordinator
         self._device_id = str(entry.data["device_id"])
-        device_name = entry.data.get(CONF_DEVICE_NAME, "Petcube")
-        self._attr_name = f"{device_name} Caméra"
+        self._attr_has_entity_name = True
+        self._attr_translation_key = "camera"
         self._attr_unique_id = f"petcube_{self._device_id}_camera"
         self._attr_icon = "mdi:cctv"
         self._image = None
@@ -48,12 +48,7 @@ class PetcubeCamera(Camera):
     def _fetch_snapshot(self):
         try:
             url = f"https://api.petcube.com/api/v1/care/thumbs?limit=1&device_ids={self._device_id}"
-            req = urllib.request.Request(url, headers={
-                "Authorization": f"Token {self._api.token}",
-                "Accept": "application/json",
-                "User-Agent": "Petcube/8.3.0 Android",
-                "X-App-Platform": "android",
-            })
+            req = urllib.request.Request(url, headers=self._api._headers())
             with urllib.request.urlopen(req, timeout=10) as r:
                 raw = r.read()
                 resp = json.loads(raw)

@@ -5,10 +5,10 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DOMAIN, CONF_DEVICE_ID, CONF_DEVICE_NAME
+from .const import DOMAIN, CONF_DEVICE_ID
 
-STRENGTH_OPTIONS = ["Faible", "Moyen", "Fort"]
-STRENGTH_MAP = {"Faible": 33.0, "Moyen": 66.0, "Fort": 99.0}
+STRENGTH_OPTIONS = ["low", "medium", "high"]
+STRENGTH_MAP = {"low": 33.0, "medium": 66.0, "high": 99.0}
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback):
@@ -22,12 +22,12 @@ class PetcubeStrengthSelect(CoordinatorEntity, SelectEntity):
         self.hass = hass
         self._entry_id = entry.entry_id
         self._device_id = entry.data[CONF_DEVICE_ID]
-        device_name = entry.data.get(CONF_DEVICE_NAME, "Petcube")
-        self._attr_name = f"{device_name} Force friandise"
+        self._attr_has_entity_name = True
+        self._attr_translation_key = "treat_strength"
         self._attr_unique_id = f"petcube_{self._device_id}_strength"
         self._attr_icon = "mdi:speedometer"
         self._attr_options = STRENGTH_OPTIONS
-        self._attr_current_option = "Moyen"
+        self._attr_current_option = "medium"
 
     @property
     def device_info(self) -> DeviceInfo:

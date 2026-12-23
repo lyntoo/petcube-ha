@@ -5,7 +5,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DOMAIN, CONF_DEVICE_ID, CONF_DEVICE_NAME
+from .const import DOMAIN, CONF_DEVICE_ID
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback):
@@ -19,8 +19,8 @@ class PetcubeFirmwareSensor(CoordinatorEntity, SensorEntity):
     def __init__(self, coordinator, entry: ConfigEntry):
         super().__init__(coordinator)
         self._device_id = entry.data[CONF_DEVICE_ID]
-        device_name = entry.data.get(CONF_DEVICE_NAME, "Petcube")
-        self._attr_name = f"{device_name} Firmware"
+        self._attr_has_entity_name = True
+        self._attr_translation_key = "firmware"
         self._attr_unique_id = f"petcube_{self._device_id}_firmware"
 
     @property

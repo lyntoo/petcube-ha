@@ -33,5 +33,37 @@
     "abort": {
       "already_configured": "Cet appareil est déjà configuré"
     }
+  },
+  "entity": {
+    "button": {
+      "toss_treat": {
+        "name": "Lancer friandise"
+      }
+    },
+    "camera": {
+      "camera": {
+        "name": "Caméra"
+      }
+    },
+    "binary_sensor": {
+      "online": {
+        "name": "En ligne"
+      }
+    },
+    "select": {
+      "treat_strength": {
+        "name": "Force friandise",
+        "state": {
+          "low": "Faible",
+          "medium": "Moyen",
+          "high": "Fort"
+        }
+      }
+    },
+    "sensor": {
+      "firmware": {
+        "name": "Firmware"
+      }
+    }
   }
 }
