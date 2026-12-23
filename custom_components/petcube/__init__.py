@@ -3,6 +3,7 @@ from datetime import timedelta
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import DOMAIN, CONF_DEVICE_ID
@@ -13,14 +14,27 @@ PLATFORMS = ["binary_sensor", "button", "camera", "select", "sensor"]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    api = PetcubeAPI(entry.data["email"], entry.data["password"])
-    await hass.async_add_executor_job(api.login)
+    # The refresh token is kept (private file) so that restarts do not sign in with the password again.
+    store = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}", private=True)
+    saved = (await store.async_load() or {}).get("refresh_token")
+    api = PetcubeAPI(entry.data["email"], entry.data["password"], saved)
+
+    async def _async_keep_session():
+        nonlocal saved
+        if api.refresh_token and api.refresh_token != saved:
+            saved = api.refresh_token
+            await store.async_save({"refresh_token": saved})
+
+    await hass.async_add_executor_job(api.connect)
+    await _async_keep_session()
 
     device_id = entry.data[CONF_DEVICE_ID]
 
     async def _async_update_data():
         try:
-            return await hass.async_add_executor_job(api.get_device, device_id)
+            data = await hass.async_add_executor_job(api.get_device, device_id)
+            await _async_keep_session()
+            return data
         except Exception as e:
             raise UpdateFailed(f"Petcube API error: {e}") from e
 
@@ -36,7 +50,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = {
         "api": api,
         "coordinator": coordinator,
-        "strength": 2,
+        "strength": 66.0,  # "medium", the select's default; valid values are 33/66/99
     }
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
